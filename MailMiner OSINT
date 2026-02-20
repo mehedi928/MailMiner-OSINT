@@ -1,0 +1,72 @@
+import requests
+import re
+from bs4 import BeautifulSoup
+from colorama import Fore, Style, init
+
+init(autoreset=True)
+
+# =========================
+# Banner
+# =========================
+
+def banner():
+    print(Fore.CYAN + r"""
+███╗   ███╗ █████╗ ██╗██╗     ███╗   ███╗██╗███╗   ██╗███████╗██████╗ 
+████╗ ████║██╔══██╗██║██║     ████╗ ████║██║████╗  ██║██╔════╝██╔══██╗
+██╔████╔██║███████║██║██║     ██╔████╔██║██║██╔██╗ ██║█████╗  ██████╔╝
+██║╚██╔╝██║██╔══██║██║██║     ██║╚██╔╝██║██║██║╚██╗██║██╔══╝  ██╔══██╗
+██║ ╚═╝ ██║██║  ██║██║███████╗██║ ╚═╝ ██║██║██║ ╚████║███████╗██║  ██║
+╚═╝     ╚═╝╚═╝  ╚═╝╚═╝╚══════╝╚═╝     ╚═╝╚═╝╚═╝  ╚═══╝╚══════╝╚═╝  ╚═╝
+
+        >>> MailMiner OSINT v1.0 <<<
+        Public Email Extraction Tool
+    """ + Style.RESET_ALL)
+
+# =========================
+# Extract Emails
+# =========================
+
+def extract_emails_from_url(url):
+    try:
+        headers = {"User-Agent": "Mozilla/5.0"}
+        response = requests.get(url, headers=headers, timeout=10)
+        html = response.text
+
+        # regex email pattern
+        emails = set(re.findall(r"[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}", html))
+
+        return emails
+
+    except Exception as e:
+        print(Fore.RED + f"Error: {e}")
+        return set()
+
+# =========================
+# Main
+# =========================
+
+def main():
+    banner()
+
+    domain = input(Fore.YELLOW + "Enter Target Domain (example.com): " + Style.RESET_ALL).strip()
+
+    if not domain.startswith("http"):
+        url = "https://" + domain
+    else:
+        url = domain
+
+    print(Fore.CYAN + "\n[+] Scanning for public emails...\n" + Style.RESET_ALL)
+
+    emails = extract_emails_from_url(url)
+
+    if emails:
+        print(Fore.GREEN + "[✓] Emails Found:\n")
+        for email in emails:
+            print(" -", email)
+    else:
+        print(Fore.RED + "[-] No public emails found.")
+
+    print(Fore.CYAN + "\n[✓] Scan Completed.\n" + Style.RESET_ALL)
+
+if __name__ == "__main__":
+    main()
